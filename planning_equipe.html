@@ -385,6 +385,15 @@ const TEAM = [
     ] }
 ];
 
+// Responsable : ligne à part (horaires différents), hors comptages équipes et alertes
+const MANAGER = [
+  { nom:'DESRUMAUX', prenom:'Etienne',
+    jours:[
+      {25:'RTT',28:'RTT',29:'RTT',30:'RTT',31:'RTT'},
+      {1:'RTT',2:'RTT',3:'RTT'},
+      {}
+    ] }
+];
 const TEAM_EQ1 = TEAM.filter(p=>p.equipe===1);
 const TEAM_EQ2 = TEAM.filter(p=>p.equipe===2);
 
@@ -753,6 +762,21 @@ function buildTable(){
       const bg=eqLvl==='danger'?'background:#fee2e2':eqLvl==='warn'?'background:#fffbeb':'';
       const color=eqLvl==='danger'?'color:var(--danger)':eqLvl==='warn'?'color:var(--warn)':'color:var(--success)';
       bh+=`<td class="${tod?'today-col':''}" style="${bg}"><div style="font-size:0.65rem;font-weight:800;${color}">${present}/${grp.members.length}</div></td>`;
+    }
+    bh+='</tr>';
+  }
+  // Responsable (ligne à part, hors comptages)
+  bh+=`<tr class="group-header"><td colspan="${days.length+2}" style="background:#f1f5f9;color:#334155">⚪ Responsable — Etienne</td></tr>`;
+  for(const p of MANAGER){
+    bh+=`<tr><td class="col-name">${p.nom}<span class="prenom">${p.prenom}</span></td><td class="col-tlt" style="color:var(--muted)">${tltRate(p,mi)}%</td>`;
+    for(const d of days){
+      const dw=m.dow(d),we=dw>=6,fer=isFerie(mi,d),nw=we||fer,tod=isToday&&d===TODAY_DAY,sel=!tod&&d===selectedDay,inW=curWeek.has(d);
+      const raw=p.jours[mi][d]||'';
+      let cls='';
+      if(we)cls+=' weekend'; if(fer&&!we)cls+=' ferie';
+      if(inW&&!nw&&!tod)cls+=' cur-week';
+      if(tod)cls+=' today-col'; else if(sel&&!nw)cls+=' selected-col';
+      bh+=`<td class="${cls}">${nw?'':cellDisplay(raw)}</td>`;
     }
     bh+='</tr>';
   }
